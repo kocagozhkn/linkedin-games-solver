@@ -1,0 +1,38 @@
+{
+  "manifest_version": 3,
+  "name": "LinkedIn Games Solver",
+  "version": "1.0.0",
+  "description": "LinkedIn Zip, Patches, Queens, Tango, Mini Sudoku, Sumbreak, Wend, Crossclimb ve Pinpoint bulmacalarını otomatik çözer.",
+  "permissions": [
+    "debugger",
+    "storage"
+  ],
+  "optional_host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
+  "options_page": "options.html",
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.linkedin.com/games/*"
+      ],
+      "js": [
+        "wend-words.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://www.linkedin.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

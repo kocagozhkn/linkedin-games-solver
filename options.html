@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>LinkedIn Games Solver – Ayarlar</title>
+<style>
+  body { font: 14px/1.5 system-ui, sans-serif; max-width: 480px; margin: 24px; color: #222; }
+  label { display: block; margin-top: 14px; font-weight: 600; }
+  input { width: 100%; box-sizing: border-box; padding: 6px 8px; margin-top: 4px; font: inherit; }
+  button { margin-top: 18px; padding: 6px 14px; font: inherit; cursor: pointer; }
+  #status { margin-left: 10px; color: #0a66c2; }
+  small { color: #666; }
+</style>
+</head>
+<body>
+  <h2>LLM ayarları</h2>
+  <small>Crossclimb ve Pinpoint için kullanılır. OpenAI uyumlu bir <code>/chat/completions</code> uç noktası gerekir.</small>
+  <label>Base URL <input id="baseUrl" placeholder="http://localhost:8000/v1"></label>
+  <label>Model <input id="model" placeholder="model-adi"></label>
+  <label>API key <small>(boş bırakılabilir)</small> <input id="apiKey" type="password"></label>
+  <button id="save">Kaydet</button>
+  <button id="test">Bağlantıyı dene</button>
+  <span id="status"></span>
+  <script src="options.js"></script>
+</body>
+</html>
