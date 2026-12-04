@@ -1,50 +1,54 @@
 # LinkedIn Games Solver
 
-LinkedIn'in günlük bulmacalarını çözen deneysel bir Chrome eklentisi. Kodun tamamı yapay zekâ (Claude) ile yazıldı.
+**English** | [Türkçe](README.tr.md)
 
-> ⚠️ Eğitim ve merak amaçlı bir projedir. LinkedIn Kullanıcı Sözleşmesi bot ve otomasyon kullanımını kısıtlar; kullanım sorumluluğu tamamen kullanıcıya aittir. LinkedIn ile bir bağlantısı yoktur.
+An experimental Chrome extension that solves LinkedIn's daily puzzles. All of the code was written with AI (Claude).
 
-## Desteklenen oyunlar
+> ⚠️ This is an educational project, built out of curiosity. The LinkedIn User Agreement restricts bots and automation; you use it at your own risk. Not affiliated with LinkedIn.
 
-| Oyun | Yöntem |
+## Supported games
+
+| Game | Method |
 |---|---|
-| Queens | Kısıt tabanlı geri izlemeli arama |
-| Tango | Kısıt tabanlı geri izlemeli arama |
-| Zip | Duvarlı ızgarada budamalı Hamilton yolu araması |
-| Patches | Tam kapsama (exact cover) araması |
-| Mini Sudoku | Geri izlemeli arama |
-| Sumbreak | Hafızalı derinlik öncelikli arama |
-| Wend | Kelime listesi + yol araması + tam kapsama |
-| Pinpoint | LLM (OpenAI uyumlu uç nokta) |
-| Crossclimb | LLM aday kelime önerir, kod kelime merdivenini doğrular |
+| Queens | Constraint-based backtracking search |
+| Tango | Constraint-based backtracking search |
+| Zip | Hamiltonian path search with pruning on a walled grid |
+| Patches | Exact cover search |
+| Mini Sudoku | Backtracking search |
+| Sumbreak | Depth-first search with memoization |
+| Wend | Word list + path search + exact cover |
+| Pinpoint | LLM (OpenAI-compatible endpoint) |
+| Crossclimb | The LLM proposes candidate words; the code checks the word ladder |
 
-Bazı oyunlar JavaScript ile üretilen tıklamaları kabul etmediği için eklenti, Chrome DevTools Protocol (`debugger` izni) üzerinden gerçek fare ve klavye olayları gönderir. Bu sırada Chrome üstte bir "hata ayıklama" uyarısı gösterir.
+Some games ignore clicks generated from JavaScript, so the extension sends real mouse and keyboard events through the Chrome DevTools Protocol (`debugger` permission). While it does, Chrome shows a "debugging" banner at the top of the page.
 
-## Kurulum
+## Installation
 
-1. Bu depoyu indir veya klonla.
-2. Chrome'da `chrome://extensions` sayfasını aç, sağ üstten **Geliştirici modu**nu aç.
-3. **Paketlenmemiş öğe yükle** ile bu klasörü seç.
-4. Oyun sayfalarından birini aç (ör. `https://www.linkedin.com/games/queens/`); eklenti tahtayı okuyup çözer. Sol alttaki kutu durumu gösterir, tıklayınca tekrar dener.
+1. Download or clone this repository.
+2. Open `chrome://extensions` in Chrome and turn on **Developer mode** (top right).
+3. Click **Load unpacked** and pick this folder.
+4. Open one of the game pages (e.g. `https://www.linkedin.com/games/queens/`). The extension reads the board and solves it. The box in the bottom-left corner shows its status; click it to try again.
 
-## LLM ayarı (Pinpoint ve Crossclimb için, isteğe bağlı)
+## Settings
 
-Eklentinin **Ayrıntılar → Uzantı seçenekleri** sayfasından OpenAI uyumlu bir `/chat/completions` uç noktası gir:
+Open **Details → Extension options** for the extension.
 
-- **Base URL:** ör. `http://localhost:8000/v1` (vLLM, Ollama, LiteLLM vb.)
-- **Model:** sunucudaki model adı
-- **API key:** gerekiyorsa
+- **Delay before solving:** how long to wait after a game opens before solving it (varies ±15% per game). Click the status box to start right away.
+- **LLM (optional, for Pinpoint and Crossclimb):** an OpenAI-compatible `/chat/completions` endpoint.
+  - **Base URL:** e.g. `http://localhost:8000/v1` (vLLM, Ollama, LiteLLM, etc.)
+  - **Model:** the model name on the server
+  - **API key:** if required
 
-Ayarlanmazsa bu iki oyun atlanır; diğer yedi oyun LLM olmadan çalışır.
+Without an LLM these two games are skipped; the other seven work without one.
 
-## Dosyalar
+## Files
 
-- `content.js` – tahta okuma, çözücüler ve oyun akışı
-- `background.js` – gerçek giriş olayları (CDP) ve LLM istekleri
-- `options.html` / `options.js` – LLM ayarları
-- `wend-words.js` – Wend için sıklığa göre sıralı İngilizce kelime listesi
+- `content.js` – board reading, solvers and game flow
+- `background.js` – real input events (CDP) and LLM requests
+- `options.html` / `options.js` – settings page
+- `wend-words.js` – frequency-sorted English word list for Wend
 
-## Lisans
+## License
 
-Kod: MIT (bkz. `LICENSE`).
-`wend-words.js` içindeki kelime listesi [wordfreq](https://github.com/rspeer/wordfreq) (Robyn Speer) verisinden türetilmiştir ve **CC BY-SA 4.0** lisansındadır.
+Code: MIT (see `LICENSE`).
+The word list in `wend-words.js` is derived from [wordfreq](https://github.com/rspeer/wordfreq) data (Robyn Speer) and is licensed under **CC BY-SA 4.0**.

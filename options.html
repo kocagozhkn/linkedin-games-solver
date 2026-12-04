@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="tr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<title>LinkedIn Games Solver – Ayarlar</title>
+<title>LinkedIn Games Solver – Settings</title>
 <style>
   body { font: 14px/1.5 system-ui, sans-serif; max-width: 480px; margin: 24px; color: #222; }
   label { display: block; margin-top: 14px; font-weight: 600; }
@@ -13,20 +13,20 @@
 </style>
 </head>
 <body>
-  <h2>Oyun ayarları</h2>
-  <label>Çözmeden önce bekleme süresi (saniye)
+  <h2>Game settings</h2>
+  <label>Delay before solving (seconds)
     <input id="startDelay" type="number" min="0" max="900" step="5"></label>
-  <small>Oyun açıldıktan sonra eklenti bu kadar bekler, sonra çözer. Süre her oyunda ±%15 rastgele değişir. 0 = hemen çöz. Beklerken sol alttaki kutuya tıklarsan hemen başlar.</small>
-  <label style="font-weight:400"><input id="saveDelay" type="button" value="Bekleme süresini kaydet" style="width:auto"></label>
+  <small>After a game opens, the extension waits this long and then solves it. The delay varies randomly by ±15% per game. 0 = solve right away. Click the box in the bottom-left corner while waiting to start immediately.</small>
+  <label style="font-weight:400"><input id="saveDelay" type="button" value="Save delay" style="width:auto"></label>
   <span id="delayStatus" style="color:#0a66c2"></span>
 
-  <h2>LLM ayarları</h2>
-  <small>Crossclimb ve Pinpoint için kullanılır. OpenAI uyumlu bir <code>/chat/completions</code> uç noktası gerekir.</small>
+  <h2>LLM settings</h2>
+  <small>Used for Crossclimb and Pinpoint. Requires an OpenAI-compatible <code>/chat/completions</code> endpoint.</small>
   <label>Base URL <input id="baseUrl"></label>
   <label>Model <input id="model"></label>
-  <label>API key <small>(boş bırakılabilir)</small> <input id="apiKey" type="password"></label>
-  <button id="save">Kaydet</button>
-  <button id="test">Bağlantıyı dene</button>
+  <label>API key <small>(optional)</small> <input id="apiKey" type="password"></label>
+  <button id="save">Save</button>
+  <button id="test">Test connection</button>
   <span id="status"></span>
   <script src="options.js"></script>
 </body>

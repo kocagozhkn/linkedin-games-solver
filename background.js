@@ -62,7 +62,7 @@ async function step(target, s) {
 
 async function callLLM(messages, opts = {}) {
   const cfg = { ...DEFAULTS, ...(await chrome.storage.local.get(Object.keys(DEFAULTS))) };
-  if (!cfg.baseUrl || !cfg.model) throw new Error('LLM ayarlanmamış (eklenti seçeneklerinden Base URL ve model gir)');
+  if (!cfg.baseUrl || !cfg.model) throw new Error('LLM not configured (set Base URL and model in the extension options)');
   const headers = { 'Content-Type': 'application/json' };
   if (cfg.apiKey) headers.Authorization = 'Bearer ' + cfg.apiKey;
   const once = async (withThinking) => {

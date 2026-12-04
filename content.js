@@ -20,7 +20,7 @@
         'position:fixed;bottom:16px;left:16px;z-index:99999;background:#0a66c2;color:#fff;' +
         'font:13px/1.4 system-ui,sans-serif;padding:8px 12px;border-radius:8px;' +
         'box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer;max-width:320px';
-      toastEl.title = 'Tekrar çözmek için tıkla';
+      toastEl.title = 'Click to solve again';
       toastEl.onclick = () => { if (running) skipWait = true; else run(true); };
       document.body.appendChild(toastEl);
     }
@@ -166,11 +166,11 @@
 
   async function playZip() {
     const p = parseZip();
-    if (!p) return toast('Zip tahtası bulunamadı.');
-    toast('Zip çözülüyor…');
+    if (!p) return toast('Zip board not found.');
+    toast('Solving Zip…');
     await sleep(10);
     const path = solveZip(p);
-    if (!path) return toast('Zip çözümü bulunamadı.');
+    if (!path) return toast('Zip solution not found.');
     const g = p.grid;
     g.focus();
     for (let k = 1; k < path.length; k++) {
@@ -180,7 +180,7 @@
       key(document.activeElement && g.contains(document.activeElement) ? document.activeElement : g, arrow);
       await sleep(STEP_DELAY);
     }
-    toast('Zip tamamlandı ✔');
+    toast('Zip solved ✔');
   }
 
   // =====================================================================
@@ -308,20 +308,20 @@
 
   async function playPatches() {
     const p = parsePatches();
-    if (!p || !p.clues.length) return toast('Patches tahtası bulunamadı.');
-    toast('Patches çözülüyor…');
+    if (!p || !p.clues.length) return toast('Patches board not found.');
+    toast('Solving Patches…');
     await sleep(10);
     const sol = solvePatches(p);
-    if (!sol) return toast('Patches çözümü bulunamadı.');
+    if (!sol) return toast('Patches solution not found.');
     // Birkaç tur dene: her turdan sonra tahtayı tekrar okuyup eksik kalanları çiz
     for (let attempt = 1; attempt <= 4; attempt++) {
-      if (!cellEl(0)) return toast('Patches tamamlandı ✔'); // sonuç ekranına geçti
+      if (!cellEl(0)) return toast('Patches solved ✔'); // sonuç ekranına geçti
       const r = await patchesPass(p, sol, attempt);
-      if (r === 'done') return toast('Patches tamamlandı ✔');
-      if (r !== 'ok') return toast('Patches hatası: ' + r);
+      if (r === 'done') return toast('Patches solved ✔');
+      if (r !== 'ok') return toast('Patches error: ' + r);
       await sleep(700);
     }
-    toast('Patches: bazı alanlar çizilemedi, tekrar denemek için tıkla.');
+    toast('Patches: some areas could not be drawn, click to retry.');
   }
 
   async function patchesPass(p, sol, attempt = 1) {
@@ -473,16 +473,16 @@
 
   async function playQueens() {
     let p = parseQueens();
-    if (!p) return toast('Queens tahtası bulunamadı.');
-    toast('Queens çözülüyor…');
+    if (!p) return toast('Queens board not found.');
+    toast('Solving Queens…');
     const pos = solveQueens(p);
-    if (!pos) return toast('Queens çözümü bulunamadı.');
+    if (!pos) return toast('Queens solution not found.');
     const S = p.S;
     const want = new Set(pos.map((c, r) => r * S + c));
     for (let attempt = 1; attempt <= 3; attempt++) {
-      if (gameEnded()) return toast('Queens tamamlandı ✔');
+      if (gameEnded()) return toast('Queens solved ✔');
       p = parseQueens();
-      if (!p) return toast('Queens tamamlandı ✔');
+      if (!p) return toast('Queens solved ✔');
       p.cells[0].parentElement.scrollIntoView({ block: 'center' });
       await sleep(300);
       const pts = [];
@@ -495,12 +495,12 @@
           else if (st === 'X') pts.push(pt);
         } else if (st === 'Q') pts.push(pt); // yanlış kraliçeyi kaldır
       });
-      if (!pts.length) return toast('Queens tamamlandı ✔');
+      if (!pts.length) return toast('Queens solved ✔');
       const r = await realClicks(pts, 600);
-      if (r !== 'ok') return toast('Queens hatası: ' + r);
+      if (r !== 'ok') return toast('Queens error: ' + r);
       await sleep(800);
     }
-    toast(gameEnded() ? 'Queens tamamlandı ✔' : 'Queens: bazı hamleler kaçtı, tekrar denemek için tıkla.');
+    toast(gameEnded() ? 'Queens solved ✔' : 'Queens: some moves were missed, click to retry.');
   }
 
   // =====================================================================
@@ -563,16 +563,16 @@
 
   async function playTango() {
     let p = parseTango();
-    if (!p) return toast('Tango tahtası bulunamadı.');
-    toast('Tango çözülüyor…');
+    if (!p) return toast('Tango board not found.');
+    toast('Solving Tango…');
     const sol = solveTango(p);
-    if (!sol) return toast('Tango çözümü bulunamadı.');
+    if (!sol) return toast('Tango solution not found.');
     // döngü: boş(-1) -> güneş(0) -> ay(1) -> boş
     const clicksNeeded = (cur, want) => ((want - cur + 3) % 3);
     for (let attempt = 1; attempt <= 3; attempt++) {
-      if (gameEnded()) return toast('Tango tamamlandı ✔');
+      if (gameEnded()) return toast('Tango solved ✔');
       p = parseTango();
-      if (!p) return toast('Tango tamamlandı ✔');
+      if (!p) return toast('Tango solved ✔');
       p.cells[0].parentElement.scrollIntoView({ block: 'center' });
       await sleep(300);
       const pts = [];
@@ -581,12 +581,12 @@
         const k = clicksNeeded(v + 1, sol[i] + 1);
         for (let t = 0; t < k; t++) pts.push(centerOf(p.cells[i]));
       });
-      if (!pts.length) return toast('Tango tamamlandı ✔');
+      if (!pts.length) return toast('Tango solved ✔');
       const r = await realClicks(pts, 300);
-      if (r !== 'ok') return toast('Tango hatası: ' + r);
+      if (r !== 'ok') return toast('Tango error: ' + r);
       await sleep(800);
     }
-    toast(gameEnded() ? 'Tango tamamlandı ✔' : 'Tango: bazı hamleler kaçtı, tekrar denemek için tıkla.');
+    toast(gameEnded() ? 'Tango solved ✔' : 'Tango: some moves were missed, click to retry.');
   }
 
   // =====================================================================
@@ -595,8 +595,8 @@
   async function playSudoku() {
     const cells = allCells();
     const n = cells.length, S = Math.round(Math.sqrt(n));
-    if (!n || S * S !== n) return toast('Sudoku tahtası bulunamadı.');
-    toast('Mini Sudoku çözülüyor…');
+    if (!n || S * S !== n) return toast('Sudoku board not found.');
+    toast('Solving Mini Sudoku…');
     const BR = S === 6 ? 2 : Math.round(Math.sqrt(S));
     const BC = S / BR;
     const pre = cells.map((c) => /prefilled/.test(c.className));
@@ -615,7 +615,7 @@
       g[i] = 0;
       return false;
     };
-    if (!dfs(0)) return toast('Sudoku çözümü bulunamadı.');
+    if (!dfs(0)) return toast('Sudoku solution not found.');
     const click = (el) => {
       const [x, y] = centerOf(el);
       const o = { bubbles: true, cancelable: true, clientX: x, clientY: y, view: window };
@@ -637,7 +637,7 @@
       typeDigit(String(g[i]));
       await sleep(STEP_DELAY);
     }
-    toast('Mini Sudoku tamamlandı ✔');
+    toast('Mini Sudoku solved ✔');
   }
 
   // =====================================================================
@@ -668,8 +668,8 @@
 
   async function playSumbreak() {
     const tiles = readSumbreak();
-    if (!tiles.length) return toast('Sumbreak tahtası bulunamadı.');
-    toast('Sumbreak çözülüyor…');
+    if (!tiles.length) return toast('Sumbreak board not found.');
+    toast('Solving Sumbreak…');
     const R = Math.max(...tiles.map((t) => t.r)) + 1, C = Math.max(...tiles.map((t) => t.c)) + 1;
     const g = new Array(R * C).fill(null);
     tiles.forEach((t) => (g[t.r * C + t.c] = t.t));
@@ -701,7 +701,7 @@
       }
       return false;
     };
-    if (!dfs()) return toast('Sumbreak çözümü bulunamadı.');
+    if (!dfs()) return toast('Sumbreak solution not found.');
     const btn = (i) => [...document.querySelectorAll('main [aria-label]')].find((e) =>
       new RegExp(`^(Number|Multiply|Add|Subtract|Divide).*row ${Math.floor(i / C) + 1}, column ${(i % C) + 1}$`, 'i')
         .test(e.getAttribute('aria-label')));
@@ -711,7 +711,7 @@
       A.click(); await sleep(250);
       B.click(); await sleep(650);
     }
-    toast('Sumbreak tamamlandı ✔');
+    toast('Sumbreak solved ✔');
   }
 
   // =====================================================================
@@ -733,8 +733,8 @@
   async function playWend() {
     const cells = allCells();
     const n = cells.length, S = Math.round(Math.sqrt(n));
-    if (!n || S * S !== n) return toast('Wend tahtası bulunamadı.');
-    toast('Wend çözülüyor…');
+    if (!n || S * S !== n) return toast('Wend board not found.');
+    toast('Solving Wend…');
     const letter = cells.map((c) => {
       const t = (c.innerText || '').trim().toUpperCase();
       return /^[A-Z]$/.test(t) ? t : '';
@@ -749,7 +749,7 @@
     }
     if (lens.reduce((a, b) => a + b, 0) !== tilesIdx.length) lens = [];
     const dict = getWendDict(lens);
-    if (!dict) return toast('Wend kelime listesi yüklenmedi, sayfayı yenile.');
+    if (!dict) return toast('Wend word list not loaded, reload the page.');
     const okLen = (L) => (lens.length ? lens.includes(L) : L >= 3);
 
     const nb = (i) => {
@@ -775,7 +775,7 @@
       }
     };
     for (const i of tilesIdx) walk([i], letter[i]);
-    if (!paths.length) return toast('Wend: kelime bulunamadı.');
+    if (!paths.length) return toast('Wend: no words found.');
 
     // kapsama: tüm harfleri tam bir kez kullanan, en yaygın kelimelerden oluşan set
     const byTile = new Map(tilesIdx.map((i) => [i, []]));
@@ -814,7 +814,7 @@
       }
     };
     dfs(0);
-    if (!best) return toast('Wend çözümü bulunamadı.');
+    if (!best) return toast('Wend solution not found.');
 
     // klavye ile oyna
     const focused = () => +(allCells().find((c) => c.dataset.cellFocused === 'true')?.dataset.cellIdx ?? 0);
@@ -850,7 +850,7 @@
       await sleep(600);
     }
     await sleep(1000);
-    toast(gameEnded() ? 'Wend tamamlandı ✔' : 'Wend: kelimeler girildi (' + best.map((b) => b.word).join(', ') + ')');
+    toast(gameEnded() ? 'Wend solved ✔' : 'Wend: words entered (' + best.map((b) => b.word).join(', ') + ')');
   }
 
   // =====================================================================
@@ -862,7 +862,7 @@
       opts,
       messages: [{ role: 'system', content: system }, { role: 'user', content: user }],
     });
-    if (!res || !res.ok) throw new Error('LLM: ' + ((res && res.error) || 'cevap yok'));
+    if (!res || !res.ok) throw new Error('LLM: ' + ((res && res.error) || 'no response'));
     console.log('[LI solver] LLM soru:', user, '\n[LI solver] LLM cevap:', res.text);
     return res.text;
   }
@@ -872,7 +872,7 @@
   };
   async function realSteps(steps) {
     const res = await chrome.runtime.sendMessage({ type: 'steps', steps });
-    if (!res || !res.ok) throw new Error((res && res.error) || 'giriş hatası');
+    if (!res || !res.ok) throw new Error((res && res.error) || 'input error');
   }
 
   // =====================================================================
@@ -883,26 +883,26 @@
     const solved = () => /\/results/.test(location.pathname) || /Correct\./.test(document.querySelector('main')?.innerText || '') || !input();
     const wrong = [];
     for (let round = 1; round <= 5; round++) {
-      if (solved()) return toast('Pinpoint tamamlandı ✔');
+      if (solved()) return toast('Pinpoint solved ✔');
       const clues = [...document.querySelectorAll('.pinpoint__card--clue span')]
         .map((s) => s.innerText.trim()).filter(Boolean);
-      if (!clues.length) return toast('Pinpoint ipuçları okunamadı.');
-      toast(`Pinpoint: ${clues.length} ipucu, LLM düşünüyor…`);
+      if (!clues.length) return toast('Pinpoint: could not read the clues.');
+      toast(`Pinpoint: ${clues.length} clues, LLM is thinking…`);
       const answer = await askLLM(
         'You play LinkedIn Pinpoint. Given clue words that all belong to one common category, ' +
         'reply with ONLY the category name (1-4 words, English), nothing else.',
         `Clues: ${clues.join(', ')}` + (wrong.length ? `\nWrong guesses so far (do not repeat): ${wrong.join(', ')}` : '')
       );
       const guess = answer.split('\n')[0].replace(/["*.]/g, '').trim().slice(0, 80);
-      if (!guess) return toast('Pinpoint: LLM cevap vermedi.');
+      if (!guess) return toast('Pinpoint: no answer from the LLM.');
       const box = input();
       box.scrollIntoView({ block: 'center' });
       await sleep(200);
       await realSteps([{ click: centerOf(box) }, { text: guess }, { key: 'Enter', wait: 1500 }]);
-      if (solved()) return toast(`Pinpoint tamamlandı ✔ (${guess})`);
+      if (solved()) return toast(`Pinpoint solved ✔ (${guess})`);
       wrong.push(guess);
     }
-    toast('Pinpoint: 5 tahminde bulunamadı. Tahminler: ' + wrong.join(', '));
+    toast('Pinpoint: not found in 5 guesses. Guesses: ' + wrong.join(', '));
   }
 
   // =====================================================================
@@ -938,7 +938,7 @@
   // Orta satırları merdiven sırasına getir: satırları tutamacından birer basamak yukarı sürükle
   async function ccReorder(target) {
     if (!target) return;
-    toast('Crossclimb: satırlar sıralanıyor…');
+    toast('Crossclimb: ordering rows…');
     const mids = () => ccRows().slice(1, -1);
     const words = () => mids().map(ccWord);
     for (let tries = 0; tries < 30; tries++) {
@@ -1018,7 +1018,7 @@
       }
       if (!options.size) continue;
       const list = [...options.keys()];
-      toast(`Crossclimb: "${clues[bad]}" için ${list.length} aday soruluyor…`);
+      toast(`Crossclimb: asking LLM about "${clues[bad]}", ${list.length} candidates…`);
       const w = await ccPick(clues[bad], list, L);
       if (w) {
         const combo = options.get(w);
@@ -1079,7 +1079,7 @@
         const rk = new Map(dict.map((w, i) => [w, i]));
         const byFreq = (arr) => arr.sort((x, y) => (rk.get(x) ?? 1e9) - (rk.get(y) ?? 1e9));
         const optsA = byFreq([...new Set(pairs.map((p) => p[0]))]).slice(0, 80);
-        toast(`Crossclimb: "${clues[a]}" için ${optsA.length} aday soruluyor…`);
+        toast(`Crossclimb: asking LLM about "${clues[a]}", ${optsA.length} candidates…`);
         const wa = await ccPick(clues[a], optsA, L);
         if (!wa) continue;
         const rest = pairs.filter((p) => p[0] === wa);
@@ -1106,15 +1106,15 @@
 
   async function playCrossclimb() {
     const rows = ccRows();
-    if (!rows.length) return toast('Crossclimb tahtası bulunamadı.');
+    if (!rows.length) return toast('Crossclimb board not found.');
     const middle = rows.filter((r) => !/--lock/.test(r.className));
-    if (!middle.length) return toast('Crossclimb: satırlar okunamadı.');
+    if (!middle.length) return toast('Crossclimb: could not read the rows.');
     const L = middle[0].querySelectorAll('input').length; // kilitli satırlarda kutu yok
     // 1) orta satırların ipuçlarını topla
-    toast('Crossclimb: ipuçları okunuyor…');
+    toast('Crossclimb: reading clues…');
     const clues = [];
     for (const r of middle) { await ccClickRow(r); clues.push(ccClue()); }
-    if (clues.some((c) => !c)) return toast('Crossclimb: bazı ipuçları okunamadı.');
+    if (clues.some((c) => !c)) return toast('Crossclimb: some clues could not be read.');
     // 2) Her ipucu için modelden ayrı ayrı aday listesi al (tek ipucuna odaklanınca daha isabetli)
     const dictL = typeof WEND_WORDS !== 'undefined' ? new Set(WEND_WORDS.filter((w) => w.length === L)) : null;
     const clean = (arr) => [...new Set((Array.isArray(arr) ? arr : [])
@@ -1122,7 +1122,7 @@
       .filter((w) => w.length === L && (!dictL || dictL.has(w))))];
     const cands = [];
     for (let k = 0; k < clues.length; k++) {
-      toast(`Crossclimb: ${k + 1}/${clues.length}. ipucu için adaylar soruluyor…`);
+      toast(`Crossclimb: asking for candidates, clue ${k + 1}/${clues.length}…`);
       const txt = await askLLM(
         `You solve crossword clues. Every answer has EXACTLY ${L} letters. Reply with ONLY a JSON array of uppercase words.`,
         `Clue: "${clues[k]}"\nGive up to 10 different English words of EXACTLY ${L} letters that could answer this clue, best first.`
@@ -1153,7 +1153,7 @@
     if (!words) words = await ccRepairOne(clues, cands, L);
     if (!words) words = await ccRepairTwo(clues, cands, L);
     console.log('[LI solver][Crossclimb] sonuç', JSON.stringify(words));
-    if (!words) return toast('Crossclimb: LLM geçerli bir merdiven bulamadı.');
+    if (!words) return toast('Crossclimb: the LLM found no valid ladder.');
     // 3) kelimeleri yaz
     for (let i = 0; i < middle.length; i++) {
       if (ccWord(middle[i]) === words[i]) continue;
@@ -1167,14 +1167,14 @@
     const all = ccRows();
     const top = all[0], bottom = all[all.length - 1];
     if (!ccEndsOpen()) {
-      return toast('Crossclimb: orta satırlar kabul edilmedi, kelimeler: ' + words.join(', '));
+      return toast('Crossclimb: middle rows not accepted, words: ' + words.join(', '));
     }
     const firstMid = ccWord(all[1]), lastMid = ccWord(all[all.length - 2]);
     await ccClickRow(top);
     const endClue = ccClue();
     let ends = null, feedback = '';
     for (let t = 1; t <= 4 && !ends; t++) {
-      toast(`Crossclimb: uç satırlar için LLM düşünüyor (deneme ${t})…`);
+      toast(`Crossclimb: LLM is thinking about the end rows (try ${t})…`);
       const txt = await askLLM(
         'You solve LinkedIn Crossclimb word ladders. Reply with ONLY JSON like {"top":"WORD","bottom":"WORD"}.',
         `Clue for the top and bottom rows together: "${endClue}".\n` +
@@ -1187,11 +1187,11 @@
       if (tw && bw && oneApart(tw, firstMid) && oneApart(bw, lastMid)) ends = [tw, bw];
       else feedback = `\nYour previous answer ${txt.slice(0, 80)} did not satisfy the one-letter rule. Try again.`;
     }
-    if (!ends) return toast('Crossclimb: uç satırlar bulunamadı.');
+    if (!ends) return toast('Crossclimb: end rows not found.');
     await realSteps([{ text: ends[0], wait: 400 }]);
     await ccClickRow(ccRows().slice(-1)[0]);
     await realSteps([{ text: ends[1], wait: 1500 }]);
-    toast('Crossclimb tamamlandı ✔');
+    toast('Crossclimb solved ✔');
   }
 
   // =====================================================================
@@ -1241,7 +1241,7 @@
     const key_ = type + location.pathname;
     if (!force && doneFor === key_) return;
     if (!force && /[?&]solver=off/.test(location.search)) {
-      if (doneFor !== key_) toast('Otomatik çözüm kapalı (solver=off). Başlatmak için tıkla.');
+      if (doneFor !== key_) toast('Auto-solve is off (solver=off). Click to start.');
       doneFor = key_;
       return;
     }
@@ -1259,7 +1259,7 @@
         skipWait = false;
         for (let t = delay; t > 0 && !skipWait; t--) {
           if (gameType() !== type) return; // sayfadan çıkıldı
-          toast(`${t} sn sonra çözülecek (hemen başlatmak için tıkla)`);
+          toast(`Solving in ${t} s (click to start now)`);
           await sleep(1000);
         }
       }
@@ -1278,7 +1278,7 @@
         if (needsCDP) await chrome.runtime.sendMessage({ type: 'detach' });
       }
     } catch (e) {
-      toast('Hata: ' + e.message);
+      toast('Error: ' + e.message);
       console.error('[LI solver]', e);
     } finally {
       running = false;

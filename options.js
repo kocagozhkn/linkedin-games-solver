@@ -12,26 +12,26 @@ $('save').onclick = async () => {
     const u = new URL($('baseUrl').value.trim());
     const origin = u.protocol + '//' + u.hostname + '/*';
     const granted = await chrome.permissions.request({ origins: [origin] });
-    if (!granted) return status('Bu adrese erişim izni verilmedi.');
+    if (!granted) return status('Access to this address was not granted.');
   } catch (e) {
-    return status('Base URL geçersiz.');
+    return status('Invalid Base URL.');
   }
   await chrome.storage.local.set({
     baseUrl: $('baseUrl').value.trim(),
     model: $('model').value.trim(),
     apiKey: $('apiKey').value.trim(),
   });
-  status('Kaydedildi.');
+  status('Saved.');
 };
 
 $('test').onclick = async () => {
   await $('save').onclick();
-  status('Deneniyor…');
+  status('Testing…');
   const res = await chrome.runtime.sendMessage({
     type: 'llm',
-    messages: [{ role: 'user', content: 'Sadece "tamam" yaz.' }],
+    messages: [{ role: 'user', content: 'Reply with just "ok".' }],
   });
-  status(res.ok ? 'Bağlantı çalışıyor. Model cevabı: ' + res.text.slice(0, 60) : 'Hata: ' + res.error);
+  status(res.ok ? 'Connection works. Model reply: ' + res.text.slice(0, 60) : 'Error: ' + res.error);
 };
 
 // ---- bekleme süresi ----
@@ -40,5 +40,5 @@ $('saveDelay').onclick = async () => {
   const n = Math.max(0, Math.min(900, parseInt($('startDelay').value, 10) || 0));
   $('startDelay').value = n;
   await chrome.storage.local.set({ startDelay: n });
-  $('delayStatus').textContent = ' Kaydedildi: ' + n + ' sn';
+  $('delayStatus').textContent = ' Saved: ' + n + ' s';
 };
