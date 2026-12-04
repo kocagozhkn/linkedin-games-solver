@@ -968,16 +968,18 @@
   // Modele listeden seçtir; "NONE" derse ve liste kısaysa her adayı tek tek doğrulat
   async function ccPick(clue, options, L) {
     if (!options.length) return null;
+    // kısa listelerde düşünme modu (daha isabetli, daha yavaş)
+    const think = { thinking: options.length <= 12 };
     const txt = await askLLM(
-      'You pick the word that best fits a crossword clue. Reply with ONLY that word, or NONE if no word in the list is a good answer.',
-      `Clue: "${clue}"\nChoose the best ${L}-letter answer from this list: ${options.join(', ')}`);
+      'You pick the word that best fits a crossword clue. Crossword clues often use double meanings and common phrases. Reply with ONLY that word, or NONE if no word in the list is a good answer.',
+      `Clue: "${clue}"\nChoose the best ${L}-letter answer from this list: ${options.join(', ')}`, think);
     const w = (txt.match(/[A-Za-z]+/g) || []).map((x) => x.toUpperCase()).find((x) => options.includes(x));
     if (w) return w;
     if (options.length > 8) return null;
     for (const o of options) {
       const v = await askLLM(
         'You check crossword answers. Consider every meaning of the word, including uses in common phrases (e.g. phrasal verbs). Reply with ONLY YES or NO.',
-        `Clue: "${clue}"\nCan "${o}" be the answer to this clue?`);
+        `Clue: "${clue}"\nCan "${o}" be the answer to this clue?`, { thinking: true });
       console.log('[LI solver][Crossclimb] doğrulama', clue, o, v);
       if (/^\s*yes/i.test(v)) return o;
     }

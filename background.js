@@ -65,24 +65,37 @@ async function callLLM(messages, opts = {}) {
   if (!cfg.baseUrl || !cfg.model) throw new Error('LLM ayarlanmamış (eklenti seçeneklerinden Base URL ve model gir)');
   const headers = { 'Content-Type': 'application/json' };
   if (cfg.apiKey) headers.Authorization = 'Bearer ' + cfg.apiKey;
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 90000); // 90 sn zaman aşımı
-  const res = await fetch(cfg.baseUrl.replace(/\/$/, '') + '/chat/completions', {
-    signal: ctrl.signal,
-    method: 'POST',
-    headers,
-    body: JSON.stringify({
-      model: cfg.model,
-      messages,
-      temperature: opts.thinking ? 0.6 : 0.2,
-      max_tokens: opts.thinking ? 6000 : 400,
-      ...(opts.thinking ? { chat_template_kwargs: { enable_thinking: true } } : {}),
-    }),
-  });
-  clearTimeout(timer);
-  if (!res.ok) throw new Error('LLM HTTP ' + res.status);
-  const data = await res.json();
-  return (data.choices?.[0]?.message?.content || '').replace(/<think>[\s\S]*?<\/think>/g, '').trim();
+  const once = async (withThinking) => {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), withThinking ? 150000 : 90000);
+    try {
+      const res = await fetch(cfg.baseUrl.replace(/\/$/, '') + '/chat/completions', {
+        signal: ctrl.signal,
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          model: cfg.model,
+          messages,
+          temperature: withThinking ? 0.6 : 0.2,
+          max_tokens: withThinking ? 6000 : 400,
+          ...(withThinking ? { chat_template_kwargs: { enable_thinking: true } } : {}),
+        }),
+      });
+      if (!res.ok) throw new Error('LLM HTTP ' + res.status);
+      const data = await res.json();
+      return (data.choices?.[0]?.message?.content || '').replace(/<think>[\s\S]*?<\/think>/g, '').trim();
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+  if (!opts.thinking) return once(false);
+  // Düşünme modu: sunucu/LiteLLM bu parametreyi reddederse düşünmeden tekrar dene
+  try {
+    return await once(true);
+  } catch (e) {
+    console.warn('[LI solver] düşünme modu başarısız, düşünmeden deneniyor:', e.message);
+    return once(false);
+  }
 }
 
 // Oyun boyunca açık tutulan debugger oturumları (ilk sürüklemenin kaybolmasını önler)
