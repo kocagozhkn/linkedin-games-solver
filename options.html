@@ -13,10 +13,17 @@
 </style>
 </head>
 <body>
+  <h2>Oyun ayarları</h2>
+  <label>Çözmeden önce bekleme süresi (saniye)
+    <input id="startDelay" type="number" min="0" max="900" step="5"></label>
+  <small>Oyun açıldıktan sonra eklenti bu kadar bekler, sonra çözer. Süre her oyunda ±%15 rastgele değişir. 0 = hemen çöz. Beklerken sol alttaki kutuya tıklarsan hemen başlar.</small>
+  <label style="font-weight:400"><input id="saveDelay" type="button" value="Bekleme süresini kaydet" style="width:auto"></label>
+  <span id="delayStatus" style="color:#0a66c2"></span>
+
   <h2>LLM ayarları</h2>
   <small>Crossclimb ve Pinpoint için kullanılır. OpenAI uyumlu bir <code>/chat/completions</code> uç noktası gerekir.</small>
-  <label>Base URL <input id="baseUrl" placeholder="http://localhost:8000/v1"></label>
-  <label>Model <input id="model" placeholder="model-adi"></label>
+  <label>Base URL <input id="baseUrl"></label>
+  <label>Model <input id="model"></label>
   <label>API key <small>(boş bırakılabilir)</small> <input id="apiKey" type="password"></label>
   <button id="save">Kaydet</button>
   <button id="test">Bağlantıyı dene</button>

@@ -65,7 +65,10 @@ async function callLLM(messages, opts = {}) {
   if (!cfg.baseUrl || !cfg.model) throw new Error('LLM ayarlanmamış (eklenti seçeneklerinden Base URL ve model gir)');
   const headers = { 'Content-Type': 'application/json' };
   if (cfg.apiKey) headers.Authorization = 'Bearer ' + cfg.apiKey;
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 90000); // 90 sn zaman aşımı
   const res = await fetch(cfg.baseUrl.replace(/\/$/, '') + '/chat/completions', {
+    signal: ctrl.signal,
     method: 'POST',
     headers,
     body: JSON.stringify({
@@ -73,15 +76,39 @@ async function callLLM(messages, opts = {}) {
       messages,
       temperature: opts.thinking ? 0.6 : 0.2,
       max_tokens: opts.thinking ? 6000 : 400,
-      chat_template_kwargs: { enable_thinking: !!opts.thinking },
+      ...(opts.thinking ? { chat_template_kwargs: { enable_thinking: true } } : {}),
     }),
   });
+  clearTimeout(timer);
   if (!res.ok) throw new Error('LLM HTTP ' + res.status);
   const data = await res.json();
   return (data.choices?.[0]?.message?.content || '').replace(/<think>[\s\S]*?<\/think>/g, '').trim();
 }
 
+// Oyun boyunca açık tutulan debugger oturumları (ilk sürüklemenin kaybolmasını önler)
+const heldTabs = new Set();
+
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+  if ((msg?.type === 'attach' || msg?.type === 'detach') && sender.tab) {
+    const target = { tabId: sender.tab.id };
+    (async () => {
+      try {
+        if (msg.type === 'attach') {
+          await attach(target);
+          heldTabs.add(target.tabId);
+          await sleep(1200); // uyarı çubuğu yerleşsin, sayfa otursun
+          await send(target, 'Input.dispatchMouseEvent', { type: 'mouseMoved', x: 1, y: 1, button: 'none' });
+        } else {
+          heldTabs.delete(target.tabId);
+          detach(target);
+        }
+        sendResponse({ ok: true });
+      } catch (e) {
+        sendResponse({ ok: false, error: e.message });
+      }
+    })();
+    return true;
+  }
   if (msg?.type === 'llm') {
     callLLM(msg.messages, msg.opts)
       .then((text) => sendResponse({ ok: true, text }))
@@ -105,7 +132,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     } catch (e) {
       sendResponse({ ok: false, error: e.message });
     } finally {
-      detach(target);
+      if (!heldTabs.has(target.tabId)) detach(target);
     }
   })();
   return true; // async cevap

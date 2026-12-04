@@ -33,3 +33,12 @@ $('test').onclick = async () => {
   });
   status(res.ok ? 'Bağlantı çalışıyor. Model cevabı: ' + res.text.slice(0, 60) : 'Hata: ' + res.error);
 };
+
+// ---- bekleme süresi ----
+chrome.storage.local.get({ startDelay: 60 }).then((v) => ($('startDelay').value = v.startDelay));
+$('saveDelay').onclick = async () => {
+  const n = Math.max(0, Math.min(900, parseInt($('startDelay').value, 10) || 0));
+  $('startDelay').value = n;
+  await chrome.storage.local.set({ startDelay: n });
+  $('delayStatus').textContent = ' Kaydedildi: ' + n + ' sn';
+};
